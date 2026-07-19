@@ -74,8 +74,8 @@
                 <p class="font-medium" id="jenjang">-</p>
               </div>
               <div>
-                <p class="text-sm text-gray-500">Tahun Masuk</p>
-                <p class="font-medium" id="tahunMasuk">-</p>
+                <p class="text-sm text-gray-500">IPK</p>
+                <p class="font-medium" id="ipk">-</p>
               </div>
               <div>
                 <p class="text-sm text-gray-500">Tanggal Yudisium</p>
@@ -147,11 +147,10 @@
         document.getElementById('studentNIM').textContent = `NIM: ${student.nim || '-'}`;
         document.getElementById('prodi').textContent = student.prodi || '-';
         document.getElementById('jenjang').textContent = student.jenjang || '-';
-        document.getElementById('tahunMasuk').textContent = student.tahun_masuk || '-';
+        document.getElementById('ipk').textContent = student.ipk || '-';
         document.getElementById('tanggalYudisium').textContent = student.tanggal_yudisium || '-';
         document.getElementById('statusText').textContent = student.status || '-';
         document.getElementById('keterangan').textContent = student.keterangan || '-';
-        document.getElementById('keterangan').textContent = student.ipk || '-';
 
         const statusBadge = document.getElementById('statusBadge');
         statusBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium';
