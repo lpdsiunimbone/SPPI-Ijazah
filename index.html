@@ -74,6 +74,10 @@
                 <p class="font-medium" id="jenjang">-</p>
               </div>
               <div>
+                <p class="text-sm text-gray-500">Tahun Masuk</p>
+                <p class="font-medium" id="tahunMasuk">-</p>
+              </div>
+              <div>
                 <p class="text-sm text-gray-500">IPK</p>
                 <p class="font-medium" id="ipk">-</p>
               </div>
@@ -123,11 +127,15 @@
         noDataMessage.classList.add('hidden');
 
         try {
-          const res = await fetch("https://script.google.com/macros/s/AKfycbxbJSzv7L2efzP-xej7ZwuC5UtRBOwDqrklGR5Ea2a-dTAaBfLifLFiDz1a8q1HuWy8/exec");
+          const url = "https://script.google.com/macros/s/AKfycbxbJSzv7L2efzP-xej7ZwuC5UtRBOwDqrklGR5Ea2a-dTAaBfLifLFiDz1a8q1HuWy8/exec?nim=" + encodeURIComponent(nim.trim());
+          const res = await fetch(url);
           const data = await res.json();
 
-          const cleanNim = nim.trim();
-          const student = data.find(d => String(d.nim).toUpperCase() === cleanNim.toUpperCase());
+          // Abaikan spasi di NIM (contoh di sheet: "818 028")
+          const norm = v => String(v ?? '').replace(/\s+/g, '').toUpperCase();
+          const cleanNim = norm(nim);
+          // Script lama mengirim seluruh data (array); script baru hanya 1 objek.
+          const student = Array.isArray(data) ? data.find(d => norm(d.nim) === cleanNim) : data;
 
           loadingElement.classList.add('hidden');
 
@@ -142,24 +150,36 @@
         }
       }
 
+      // Ambil nilai pertama yang terisi dari beberapa kemungkinan nama kolom,
+      // supaya tetap jalan baik dengan Apps Script lama maupun yang berbasis header.
+      function pick(obj, ...keys) {
+        for (const k of keys) {
+          const v = obj[k];
+          if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+        }
+        return '-';
+      }
+
       function displayStudentData(student) {
-        document.getElementById('studentName').textContent = student.nama || '-';
-        document.getElementById('studentNIM').textContent = `NIM: ${student.nim || '-'}`;
-        document.getElementById('prodi').textContent = student.prodi || '-';
-        document.getElementById('jenjang').textContent = student.jenjang || '-';
-        document.getElementById('ipk').textContent = student.ipk || '-';
-        document.getElementById('tanggalYudisium').textContent = student.tanggal_yudisium || '-';
-        document.getElementById('statusText').textContent = student.status || '-';
-        document.getElementById('keterangan').textContent = student.keterangan || '-';
+        const status = pick(student, 'status');
+        document.getElementById('studentName').textContent = pick(student, 'nama', 'nama_mahasiswa');
+        document.getElementById('studentNIM').textContent = `NIM: ${pick(student, 'nim')}`;
+        document.getElementById('prodi').textContent = pick(student, 'prodi', 'program_studi');
+        document.getElementById('jenjang').textContent = pick(student, 'jenjang');
+        document.getElementById('tahunMasuk').textContent = pick(student, 'tahun_masuk', 'angkatan');
+        document.getElementById('ipk').textContent = pick(student, 'ipk');
+        document.getElementById('tanggalYudisium').textContent = pick(student, 'tanggal_yudisium');
+        document.getElementById('statusText').textContent = status;
+        document.getElementById('keterangan').textContent = pick(student, 'keterangan');
 
         const statusBadge = document.getElementById('statusBadge');
         statusBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium';
 
-        if (student.status.includes('TERBIT')) {
+        if (status.includes('TERBIT')) {
           statusBadge.classList.add('bg-green-100', 'text-green-800');
-        } else if (student.status.includes('PIN IJAZAH')) {
+        } else if (status.includes('PIN IJAZAH')) {
           statusBadge.classList.add('bg-yellow-100', 'text-yellow-800');
-        } else if (student.status.includes('DATA BERMASALAH')) {
+        } else if (status.includes('DATA BERMASALAH')) {
           statusBadge.classList.add('bg-red-100', 'text-red-800');
         } else {
           statusBadge.classList.add('bg-gray-100', 'text-gray-800');
