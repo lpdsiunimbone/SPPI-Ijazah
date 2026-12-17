@@ -29,6 +29,15 @@
     .fade-up { animation: fadeUp .35s ease both; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+
+    /* Kolom input responsif (HP, tablet, laptop); aman untuk date input iOS Safari */
+    .field { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; height: 2.75rem;
+             font-size: 16px; line-height: 1.25; background-color: #fff; -webkit-appearance: none; appearance: none; }
+    input[type="date"].field { text-align: left; }
+    input[type="date"].field::-webkit-date-and-time-value { text-align: left; min-height: 1.25em; }
+    input[type="date"].field::-webkit-calendar-picker-indicator { cursor: pointer; }
+    .form-grid > div { min-width: 0; }
+
     /* Popup sambutan */
     .welcome-popup { border-radius: 1.5rem !important; padding: 0 !important; overflow: hidden; }
     .welcome-popup .swal2-html-container { margin: 0 !important; padding: 0 !important; }
@@ -62,17 +71,17 @@
         <!-- Form -->
         <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 md:p-6">
           <h2 class="text-base font-semibold text-slate-800 mb-3">Cek status ijazah Anda</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="form-grid grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="nim" class="block text-slate-600 text-xs font-medium mb-1">Nomor Induk Mahasiswa (NIM)</label>
               <input type="text" id="nim" inputmode="numeric" autocomplete="off"
-                     class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                     class="field px-4 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                      placeholder="Contoh: 21690121802">
             </div>
             <div>
               <label for="tglLahir" class="block text-slate-600 text-xs font-medium mb-1">Tanggal Lahir</label>
               <input type="date" id="tglLahir"
-                     class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                     class="field px-4 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
           </div>
           <button id="searchBtn"
@@ -152,9 +161,9 @@
       const resultCard = document.getElementById('resultCard');
       const noDataMessage = document.getElementById('noDataMessage');
 
-      // Pop up sambutan: tampil sekali per sesi browser
-      try {
-        if (!sessionStorage.getItem('sppiWelcomeShown')) {
+      // Pop up sambutan: tampil setiap kali halaman dibuka
+      {
+        {
           Swal.fire({
             html: `
               <div class="welcome-top">
@@ -163,17 +172,17 @@
               </div>
               <div class="welcome-bottom">
                 Aplikasi ini dikembangkan oleh <strong>Dr. Kiki Henra, S.Pd., M.Pd.</strong>
-                bersama LPDSI dalam Tim Riset Pengembangan Institusi Tahun 2026.
+                bersama LPDSI dalam Tim Hibah Riset Internal Pengembangan Institusi Tahun 2026.
               </div>`,
             showConfirmButton: true,
             confirmButtonText: 'Mulai Cek Ijazah',
             confirmButtonColor: '#1d4ed8',
             width: 440,
+            heightAuto: true,
             customClass: { popup: 'welcome-popup' }
           });
-          sessionStorage.setItem('sppiWelcomeShown', '1');
         }
-      } catch (e) { /* sessionStorage bisa nonaktif; abaikan */ }
+      }
 
       async function searchStudent(nim, tgl) {
         loadingElement.classList.remove('hidden');
