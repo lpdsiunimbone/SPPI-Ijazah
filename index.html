@@ -87,6 +87,14 @@
                 <p class="text-sm text-gray-500">Tanggal Yudisium</p>
                 <p class="font-medium" id="tanggalYudisium">-</p>
               </div>
+              <div>
+                <p class="text-sm text-gray-500">Semester Selesai</p>
+                <p class="font-medium" id="semesterSelesai">-</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Predikat</p>
+                <p class="font-medium" id="predikat">-</p>
+              </div>
               <div class="md:col-span-2">
                 <p class="text-sm text-gray-500">Nomor Ijazah Nasional</p>
                 <p class="font-medium" id="nomorIjazah">-</p>
@@ -179,6 +187,8 @@
         document.getElementById('tanggalYudisium').textContent = pick(student, 'tanggal_yudisium');
         document.getElementById('statusText').textContent = status;
         document.getElementById('keterangan').textContent = pick(student, 'keterangan');
+        document.getElementById('semesterSelesai').textContent = pick(student, 'semester_selesai');
+        document.getElementById('predikat').textContent = pick(student, 'predikat');
 
         // Nomor Ijazah Nasional: jika kosong tampilkan "BELUM TERBIT" berwarna merah
         const nomorIjazahEl = document.getElementById('nomorIjazah');
