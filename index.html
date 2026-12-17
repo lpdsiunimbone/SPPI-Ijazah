@@ -44,8 +44,10 @@
       <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-6 mb-8">
         <div class="mb-6">
           <label for="nim" class="block text-gray-700 text-sm font-medium mb-2">Nomor Induk Mahasiswa (NIM)</label>
+          <input type="text" id="nim" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan NIM Anda (contoh: 21690121802)">
+          <label for="tglLahir" class="block text-gray-700 text-sm font-medium mt-4 mb-2">Tanggal Lahir</label>
           <div class="flex">
-            <input type="text" id="nim" class="flex-grow px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan NIM Anda (contoh: 21690121802)">
+            <input type="date" id="tglLahir" class="flex-grow px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             <button id="searchBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-r-lg transition duration-300">Cari</button>
           </div>
         </div>
@@ -55,7 +57,7 @@
         </div>
 
         <div id="noDataMessage" class="hidden bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4 text-yellow-700">
-          Data mahasiswa dengan NIM tersebut tidak ditemukan sebagai wisudawan. Mohon periksa kembali NIM Anda.
+          Data tidak ditemukan. Pastikan NIM dan tanggal lahir yang Anda masukkan sudah benar. Jika masih tidak ditemukan, hubungi BAAK.
         </div>
 
         <div id="resultCard" class="hidden bg-white border border-gray-200 rounded-lg overflow-hidden">
@@ -84,6 +86,18 @@
               <div>
                 <p class="text-sm text-gray-500">Tanggal Yudisium</p>
                 <p class="font-medium" id="tanggalYudisium">-</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Semester Selesai</p>
+                <p class="font-medium" id="semesterSelesai">-</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Predikat</p>
+                <p class="font-medium" id="predikat">-</p>
+              </div>
+              <div class="md:col-span-2">
+                <p class="text-sm text-gray-500">Nomor Ijazah Nasional</p>
+                <p class="font-medium" id="nomorIjazah">-</p>
               </div>
             </div>
 
@@ -121,13 +135,15 @@
       const resultCard = document.getElementById('resultCard');
       const noDataMessage = document.getElementById('noDataMessage');
 
-      async function searchStudent(nim) {
+      const tglInput = document.getElementById('tglLahir');
+
+      async function searchStudent(nim, tgl) {
         loadingElement.classList.remove('hidden');
         resultCard.classList.add('hidden');
         noDataMessage.classList.add('hidden');
 
         try {
-          const url = "https://script.google.com/macros/s/AKfycbxbJSzv7L2efzP-xej7ZwuC5UtRBOwDqrklGR5Ea2a-dTAaBfLifLFiDz1a8q1HuWy8/exec?nim=" + encodeURIComponent(nim.trim());
+          const url = "https://script.google.com/macros/s/AKfycbxbJSzv7L2efzP-xej7ZwuC5UtRBOwDqrklGR5Ea2a-dTAaBfLifLFiDz1a8q1HuWy8/exec?nim=" + encodeURIComponent(nim.trim()) + "&tgl=" + encodeURIComponent(tgl);
           const res = await fetch(url);
           const data = await res.json();
 
@@ -171,6 +187,19 @@
         document.getElementById('tanggalYudisium').textContent = pick(student, 'tanggal_yudisium');
         document.getElementById('statusText').textContent = status;
         document.getElementById('keterangan').textContent = pick(student, 'keterangan');
+        document.getElementById('semesterSelesai').textContent = pick(student, 'semester_selesai');
+        document.getElementById('predikat').textContent = pick(student, 'predikat');
+
+        // Nomor Ijazah Nasional: jika kosong tampilkan "BELUM TERBIT" berwarna merah
+        const nomorIjazahEl = document.getElementById('nomorIjazah');
+        const nomorIjazah = pick(student, 'nomor_ijazah_nasional', 'nomor_ijazah', 'nin');
+        if (nomorIjazah === '-') {
+          nomorIjazahEl.textContent = 'BELUM TERBIT';
+          nomorIjazahEl.className = 'font-semibold text-red-600';
+        } else {
+          nomorIjazahEl.textContent = nomorIjazah;
+          nomorIjazahEl.className = 'font-medium';
+        }
 
         const statusBadge = document.getElementById('statusBadge');
         statusBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium';
@@ -188,23 +217,22 @@
         resultCard.classList.remove('hidden');
       }
 
-      searchBtn.addEventListener('click', function () {
+      function startSearch() {
         const nim = nimInput.value.trim();
-        if (nim) {
-          searchStudent(nim);
-        } else {
+        const tgl = tglInput.value; // format YYYY-MM-DD
+        if (!nim) {
           Swal.fire({ icon: 'warning', title: 'NIM Kosong', text: 'Silakan masukkan NIM terlebih dahulu' });
+        } else if (!tgl) {
+          Swal.fire({ icon: 'warning', title: 'Tanggal Lahir Kosong', text: 'Silakan masukkan tanggal lahir Anda' });
+        } else {
+          searchStudent(nim, tgl);
         }
-      });
+      }
 
-      nimInput.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') {
-          const nim = nimInput.value.trim();
-          if (nim) {
-            searchStudent(nim);
-          }
-        }
-      });
+      searchBtn.addEventListener('click', startSearch);
+      [nimInput, tglInput].forEach(el => el.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') startSearch();
+      }));
     });
   </script>
 </body>
